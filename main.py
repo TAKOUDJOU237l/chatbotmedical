@@ -147,3 +147,7 @@ async def remove_favorite(fav_id: int):
     if not ok:
         raise HTTPException(status_code=404, detail="Favori non trouvé")
     return {"deleted": True}
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=3000)

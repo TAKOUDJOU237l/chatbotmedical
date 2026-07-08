@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exercices : Algorithme → Langage C | 1ère</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f0e8;
+  --surface: #fff;
+  --surface2: #faf7f2;
+  --border: #e2d9cc;
+  --accent: #c0392b;
+  --accent2: #2c3e50;
+  --green: #27ae60;
+  --blue: #2980b9;
+  --orange: #e67e22;
+  --text: #2c3e50;
+  --muted: #7f8c8d;
+  --algo-bg: #f0f4ff;
+  --algo-border: #3498db;
+  --c-bg: #fff8f0;
+  --c-border: #e67e22;
+  --code-bg: #1a1a2e;
+  --kw: #ff79c6;
+  --fn: #50fa7b;
+  --str: #f1fa8c;
+  --num: #bd93f9;
+  --cmt: #6272a4;
+  --tp: #8be9fd;
+  --var: #f8f8f2;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(192,57,43,0.05) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(44,62,80,0.05) 0%, transparent 50%);
+}
+
+/* HEADER */
+.hero {
+  background: var(--accent2);
+  color: #fff;
+  padding: 48px 40px 40px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: 'C';
+  position: absolute;
+  right: -20px; top: -40px;
+  font-size: 280px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  color: rgba(255,255,255,0.04);
+  line-height: 1;
+  pointer-events: none;
+}
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.15);
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.hero h1 {
+  font-size: clamp(24px, 4vw, 40px);
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 10px;
+}
+.hero h1 span { color: #f39c12; }
+.hero p { color: rgba(255,255,255,0.6); font-size: 14px; font-weight: 300; }
+
+.hero-stats {
+  display: flex;
+  gap: 24px;
+  margin-top: 28px;
+  flex-wrap: wrap;
+}
+.stat {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  padding: 10px 18px;
+  text-align: center;
+}
+.stat .num { font-size: 22px; font-weight: 800; color: #f39c12; font-family: 'JetBrains Mono', monospace; }
+.stat .lbl { font-size: 11px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 1px; }
+
+/* LEGEND */
+.legend {
+  display: flex;
+  gap: 16px;
+  padding: 16px 40px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.legend-dot {
+  width: 12px; height: 12px;
+  border-radius: 3px;
+}
+.legend-dot.algo { background: var(--algo-border); }
+.legend-dot.c { background: var(--c-border); }
+.legend-dot.trace { background: var(--green); }
+
+/* MAIN */
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+
+/* EXERCISE CARD */
+.ex-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin-bottom: 48px;
+  overflow: hidden;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+  animation: fadeUp 0.5s ease both;
+}
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(20px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+
+.ex-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 28px;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+}
+.ex-num {
+  width: 44px; height: 44px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.ex-title { font-size: 17px; font-weight: 700; color: var(--text); }
+.ex-subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.difficulty {
+  margin-left: auto;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+.diff-easy { background: rgba(39,174,96,0.12); color: var(--green); border: 1px solid rgba(39,174,96,0.3); }
+.diff-med  { background: rgba(230,126,34,0.12); color: var(--orange); border: 1px solid rgba(230,126,34,0.3); }
+.diff-hard { background: rgba(192,57,43,0.12); color: var(--accent); border: 1px solid rgba(192,57,43,0.3); }
+
+.ex-body { padding: 28px; }
+
+/* ENONCE */
+.enonce {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  font-size: 14px;
+}
+.enonce strong { color: var(--accent); }
+
+/* SPLIT VIEW */
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+@media (max-width: 700px) {
+  .split { grid-template-columns: 1fr; }
+  .hero { padding: 32px 20px; }
+  .container { padding: 24px 16px 60px; }
+  .ex-body { padding: 20px; }
+  .legend { padding: 12px 20px; }
+}
+
+/* ALGO PANEL */
+.panel {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid;
+}
+.panel.algo { border-color: var(--algo-border); }
+.panel.c    { border-color: var(--c-border); }
+.panel.trace { border-color: var(--green); }
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.panel.algo .panel-header  { background: rgba(52,152,219,0.1); color: var(--algo-border); }
+.panel.c    .panel-header  { background: rgba(230,126,34,0.1); color: var(--c-border); }
+.panel.trace .panel-header { background: rgba(39,174,96,0.1); color: var(--green); }
+
+.panel-icon { font-size: 16px; }
+
+/* ALGO CODE */
+.algo-code {
+  background: var(--algo-bg);
+  padding: 18px 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 2;
+  white-space: pre;
+  overflow-x: auto;
+}
+.algo-line { display: flex; gap: 12px; }
+.algo-ln {
+  color: var(--algo-border);
+  opacity: 0.5;
+  min-width: 20px;
+  text-align: right;
+  user-select: none;
+  font-size: 11px;
+}
+.algo-kw { color: #2980b9; font-weight: 700; }
+.algo-type { color: #8e44ad; }
+.algo-str  { color: #27ae60; }
+.algo-num  { color: #c0392b; }
+.algo-cmt  { color: #95a5a6; font-style: italic; }
+
+/* C CODE */
+.c-code {
+  background: var(--code-bg);
+  padding: 18px 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.9;
+  white-space: pre;
+  overflow-x: auto;
+  color: var(--var);
+}
+.kw  { color: var(--kw); font-weight: 600; }
+.fn  { color: var(--fn); }
+.str { color: var(--str); }
+.num { color: var(--num); }
+.cmt { color: var(--cmt); font-style: italic; }
+.tp  { color: var(--tp); }
+
+/* TRACE TABLE */
+.trace-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+.trace-table th {
+  background: rgba(39,174,96,0.15);
+  padding: 8px 12px;
+  text-align: center;
+  color: var(--green);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+.trace-table td {
+  padding: 7px 12px;
+  text-align: center;
+  border-bottom: 1px solid rgba(39,174,96,0.1);
+}
+.trace-table tr:last-child td { border-bottom: none; background: rgba(39,174,96,0.08); font-weight: 700; color: var(--green); }
+.trace-table .exit-row td { color: var(--accent); font-style: italic; }
+
+/* ARROW */
+.arrow-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 0;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.arrow-row::before, .arrow-row::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* RESULT BOX */
+.result-box {
+  background: rgba(39,174,96,0.07);
+  border: 1px solid rgba(39,174,96,0.2);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--green);
+  margin-top: 16px;
+}
+.result-box .r-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+  margin-bottom: 4px;
+  font-family: 'Outfit', sans-serif;
+}
+
+/* TIPS */
+.tip {
+  background: #fff3cd;
+  border: 1px solid #ffc107;
+  border-left: 3px solid #f39c12;
+  border-radius: 0 8px 8px 0;
+  padding: 12px 16px;
+  font-size: 13px;
+  margin-top: 16px;
+}
+.tip strong { color: #e67e22; }
+
+/* SECTION DIVIDER */
+.section-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 12px 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* FULL WIDTH PANEL */
+.panel.full { grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">📘 Informatique 1ère C/D</div>
+  <h1>Algorithme <span>→</span> Langage C</h1>
+  <p>Chaque exercice est présenté en algorithme puis traduit étape par étape en langage C avec sa trace d'exécution.</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="num">08</div><div class="lbl">Exercices</div></div>
+    <div class="stat"><div class="num">3</div><div class="lbl">Niveaux</div></div>
+    <div class="stat"><div class="num">∞</div><div class="lbl">Révisions</div></div>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot algo"></div> Algorithme</div>
+  <div class="legend-item"><div class="legend-dot c"></div> Code C</div>
+  <div class="legend-item"><div class="legend-dot trace"></div> Trace d'exécution</div>
+</div>
+
+<div class="container">
+
+  <!-- ===== EX 1 ===== -->
+  <div class="ex-card">
+    <div class="ex-header">
+      <div class="ex-num">01</div>
+      <div>
+        <div class="ex-title">Afficher "Bonjour"</div>
+        <div class="ex-subtitle">Structure de base d'un programme</div>
+      </div>
+      <div class="difficulty diff-easy">Facile</div>
+    </div>
+    <div class="ex-body">
+      <div class="enonce">📝 <strong>Énoncé :</strong> Écrire un algorithme qui affiche le message "Bonjour le monde !" puis le traduire en C.</div>
+
+      <div class="split">
+        <div class="panel algo">
+          <div class="panel-header"><span class="panel-icon">📋</span> Algorithme</div>
+          <div class="algo-code"><span class="algo-kw">Algorithme</span> Bonjour
+<span class="algo-kw">Début</span>
+   <span class="algo-kw">Ecrire</span>(<span class="algo-str">"Bonjour le monde !"</span>)
+<span class="algo-kw">Fin</span></div>
+        </div>
+        <div class="panel c">
+          <div class="panel-header"><span class="panel-icon">⚙️</span> Traduction en C</div>
+          <div class="c-code"><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="tp">int</span> <span class="fn">main</span>() {
+
+   <span class="fn">printf</span>(<span class="str">"Bonjour le monde !\n"</span>);
+
+   <span class="kw">return</span> <span class="num">0</span>;
+}</div>
+        </div>
+      </div>
+      <div class="result-box">
+        <div class="r-label">▶ Résultat affiché</div>
+        Bonjour le monde !
+      </div>
+      <div class="tip"><strong>💡 À retenir :</strong> <code>Ecrire()</code> en algorithme correspond à <code>printf()</code> en C. Le <code>\n</code> fait un retour à la ligne.</div>
+    </div>
+  </div>
+
+  <!-- ===== EX 2 ===== -->
+  <div class="ex-card">
+    <div class="ex-header">
+      <div class="ex-num">02</div>
+      <div>
+        <div class="ex-title">Saisir et afficher un nombre</div>
+        <div class="ex-subtitle">Variables, Lire, Ecrire</div>
+      </div>
+      <div class="difficulty diff-easy">Facile</div>
+    </div>
+    <div class="ex-body">
+      <div class="enonce">📝 <strong>Énoncé :</strong> Écrire un algorithme qui lit un entier saisi par l'utilisateur et l'affiche.</div>
+
+      <div class="split">
+        <div class="panel algo">
+          <div class="panel-header"><span class="panel-icon">📋</span> Algorithme</div>
+          <div class="algo-code"><span class="algo-kw">Algorithme</span> SaisirNombre
+<span class="algo-kw">Variable</span> n : <span class="algo-type">Entier</span>
+<span class="algo-kw">Début</span>
+   <span class="algo-kw">Ecrire</span>(<span class="algo-str">"Entrez un nombre : "</span>)
+   <span class="algo-kw">Lire</span>(n)
+   <span class="algo-kw">Ecrire</span>(<span class="algo-str">"Vous avez saisi : "</span>, n)
+<span class="algo-kw">Fin</span></div>
+        </div>
+        <div class="panel c">
+          <div class="panel-header"><span class="panel-icon">⚙️</span> Traduction en C</div>
+          <div class="c-code"><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="tp">int</span> <span class="fn">main</span>() {
+   <span class="tp">int</span> n;
+
+   <span class="fn">printf</span>(<span class="str">"Entrez un nombre : "</span>);
+   <span class="fn">scanf</span>(<span class="str">"%d"</span>, &n);
+   <span class="fn">printf</span>(<span class="str">"Vous avez saisi : %d\n"</span>, n);
+
+   <span class="kw">return</span> <span class="num">0</span>;
+}</div>
+        </div>
+      </div>
+
+      <div class="section-title">Correspondance Algorithme ↔ C</div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <tr style="background:#f5f0e8;">
+          <th style="padding:8px 12px;text-align:left;border:1px solid var(--border);">Algorithme</th>
+          <th style="padding:8px 12px;text-align:left;border:1px solid var(--border);">Langage C</th>
+        </tr>
+        <tr><td style="padding:8px 12px;border:1px solid var(--border);font-family:monospace;">Variable n : Entier</td><td style="padding:8px 12px;border:1px solid var(--border);font-family:monospace;">int n;</td></tr>
+        <tr><td style="padding:8px 12px;border:1px solid var(--border);font-family:monospace;">Ecrire("message")</td><td style="padding:8px 12px;border:1px solid var(--border);font-family:monospace;">printf("message");</td></tr>
+        <tr><td style="padding:8px 12px;border:1px solid var(--border);font-family:monospace;">Lire(n)</td><td style="padding:8px 12px;border:1px solid var(--border);font-family:monospace;">scanf("%d", &n);</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== EX 3 ===== -->
+  <div class="ex-card">
+    <div class="ex-header">
+      <div class="ex-num">03</div>
+      <div>
+        <div class="ex-title">Calculer la somme de deux nombres</div>
+        <div class="ex-subtitle">Affectation, opérateurs arithmétiques</div>
+      </div>
+      <div class="difficulty diff-easy">Facile</div>
+    </div>
+    <div class="ex-body">
+      <div class="enonce">📝 <strong>Énoncé :</strong> Lire deux entiers A et B, calculer leur somme S = A + B et afficher le résultat.</div>
+
+      <div class="split">
+        <div class="panel algo">
+          <div class="panel-header"><span class="panel-icon">📋</span> Algorithme</div>
+          <div class="algo-code"><span class="algo-kw">Algorithme</span> Somme
+<span class="algo-kw">Variable</span> A, B, S : <span class="algo-type">Entier</span>
+<span class="algo-kw">Début</span>
+   <span class="algo-kw">Ecrire</span>(<span class="algo-str">"Entrez A : "</span>)
+   <span class="algo-kw">Lire</span>(A)
+   <span class="algo-kw">Ecrire</span>(<span class="algo-str">"Entrez B : "</span>)
+   <span class="algo-kw">Lire</span>(B)
+   S ← A + B
+   <span class="algo-kw">Ecrire</span>(<span class="algo-str">"Somme = "</span>, S)
+<span class="algo-kw">Fin</span></div>
+        </div>
+        <div class="panel c">
+          <div class="panel-header"><span class="panel-icon">⚙️</span> Traduction en C</div>
+          <div class="c-code"><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="tp">int</span> <span class="fn">main</span>() {
+   <span class="tp">int</span> A, B, S;
+
+   <span class="fn">printf</span>(<span class="str">"Entrez A : "</span>);
+   <span class="fn">scanf</span>(<span class="str">"%d"</span>, &A);
+   <span class="fn">printf</span>(<span class="str">"Entrez B : "</span>);
+   <span class="fn">scanf</span>(<span class="str">"%d"</span>, &B);
+   S = A + B;
+   <span class="fn">printf</span>(<span class="str">"Somme = %d\n"</span>, S);
+
+   <span class="kw">return</span> <span class="num">0</span>;
+}</div>
+        </div>
+      </div>
+      <div class="result-box">
+        <div class="r-label">▶ Exemple avec A=8 et B=5</div>
+        Entrez A : 8<br>Entrez B : 5<br>Somme = 13
+      </div>
+      <div class="tip"><strong>💡 À retenir :</strong> L'affectation <code>S ← A + B</code> en algorithme devient <code>S = A + B;</code> en C (avec le point-virgule !).</div>
+    </div>
+  </div>
+
+  <!-- ===== EX 4 ===== -->
+  <div class="ex-card">
+    <div class="ex-header">
+      <div class="ex-num">04</div>
+      <div>
+        <div class="ex-title">Nombre pair ou impair</div>
+        <div class="ex-subtitle">Structure conditionnelle Si...Sinon</div>
+      </div>
+      <div class="difficulty diff-easy">Facile</div>
+    </div>
+    <div class="ex-body">
+      <div class="enonce">📝 <strong>Énoncé :</strong> Lire un entier N. S'il est divisible par 2, afficher "PAIR", sinon afficher "IMPAIR".</div>
+
+      <div class="split">
+        <div class="panel algo">
+          <div class="panel-header"><span class="panel-icon">📋</span> Algorithme</div>
+          <div class="algo-code"><span class="algo-kw">Algorithme</span> Parite
+<span class="algo-kw">Variable</span> N : <span class="algo-type">Entier</span>
+<span class="algo-kw">Début</span>
+   <span class="algo-kw">Ecrire</span>(<span class="algo-str">"Entrez N : "</span>)
+   <span class="algo-kw">Lire</span>(N)
+   <span class="algo-kw">Si</span> (N <span class="algo-kw">mod</span> <span class="algo-num">2</span> = <span class="algo-num">0</span>) <span class="algo-kw">Alors</span>
+      <span class="algo-kw">Ecrire</span>(<span class="algo-str">"PAIR"</span>)
+   <span class="algo-kw">Sinon</span>
+      <span class="algo-kw">Ecrire</span>(<span class="algo-str">"IMPAIR"</span>)
+   <span class="algo-kw">FinSi</span>
+<span class="algo-kw">Fin</span></div>
+        </div>
+        <div class="panel c">
+          <div class="panel-header"><span class="panel-icon">⚙️</span> Traduction en C</div>
+          <div class="c-code"><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="tp">int</span> <span class="fn">main</span>() {
+   <span class="tp">int</span> N;
+
+   <span class="fn">printf</span>(<span class="str">"Entrez N : "</span>);
+   <span class="fn">scanf</span>(<span class="str">"%d"</span>, &N);
+
+   <span class="kw">if</span> (N % <span class="num">2</span> == <span class="num">0</span>) {
+      <span class="fn">printf</span>(<span class="str">"PAIR\n"</span>);
+   } <span class="kw">else</span> {
+      <span class="fn">printf</span>(<span class="str">"IMPAIR\n"</span>);
+   }
+
+   <span class="kw">return</span> <span class="num">0</span>;
+}</div>
+        </div>
+      </div>
+
+      <table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:16px;">
+        <tr style="background:#f5f0e8;">
+          <th style="padding:8px 12px;border:1px solid var(--border);">Algorithme</th>
+          <th style="padding:8px 12px;border:1px solid var(--border);">Langage C</th>
+        </tr>
+        <tr><td style="padding:8px 12px;border:1px solid var(--border);font-family:monospace;">Si ... Alors</td><td style="padding:8px 12px;border:1px solid var(--border);font-family:monospace;">if (...) {</td></tr>
+        <tr><td style="padding:8px 12px;border:1px solid var(--border);font-family:monospace;">Sinon</td><td style="padding:8px 12px;border:1px solid var(--border);font-family:monospace;">} else {</td></tr>
+        <tr><td style="padding:8px 12px;border:1px solid var(--border);font-family:monospace;">FinSi</td><td style="padding:8px 12px;border:1px solid var(--border);font-family:monospace;">}</td></tr>
+        <tr><td style="padding:8px 12px;border:1px solid var(--border);font-family:monospace;">mod</td><td style="padding:8px 12px;border:1px solid var(--border);font-family:monospace;">%</td></tr>
+        <tr><td style="padding:8px 12px;border:1px solid var(--border);font-family:monospace;">= (égalité)</td><td style="padding:8px 12px;border:1px solid var(--border);font-family:monospace;">== (double égal)</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== EX 5 ===== -->
+  <div class="ex-card">
+    <div class="ex-header">
+      <div class="ex-num">05</div>
+      <div>
+        <div class="ex-title">Factorielle de N</div>
+        <div class="ex-subtitle">Boucle Pour (for) — Type Probatoire</div>
+      </div>
+      <div class="difficulty diff-med">Moyen</div>
+    </div>
+    <div class="ex-body">
+      <div class="enonce">📝 <strong>Énoncé :</strong> Lire un entier N et calculer sa factorielle (N! = 1×2×3×...×N). Afficher le résultat.</div>
+
+      <div class="split">
+        <div class="panel algo">
+          <div class="panel-header"><span class="panel-icon">📋</span> Algorithme</div>
+          <div class="algo-code"><span class="algo-kw">Algorithme</span> Factorielle
+<span class="algo-kw">Variable</span> N, i, F : <span class="algo-type">Entier</span>
+<span class="algo-kw">Début</span>
+   F ← <span class="algo-num">1</span>
+   <span class="algo-kw">Ecrire</span>(<span class="algo-str">"Entrez N : "</span>)
+   <span class="algo-kw">Lire</span>(N)
+   <span class="algo-kw">Pour</span> i <span class="algo-kw">allant de</span> <span class="algo-num">1</span> <span class="algo-kw">à</span> N <span class="algo-kw">faire</span>
+      F ← F * i
+   <span class="algo-kw">FinPour</span>
+   <span class="algo-kw">Ecrire</span>(<span class="algo-str">"Factorielle = "</span>, F)
+<span class="algo-kw">Fin</span></div>
+        </div>
+        <div class="panel c">
+          <div class="panel-header"><span class="panel-icon">⚙️</span> Traduction en C</div>
+          <div class="c-code"><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="tp">int</span> <span class="fn">main</span>() {
+   <span class="tp">int</span> N, i, F;
+
+   F = <span class="num">1</span>;
+   <span class="fn">printf</span>(<span class="str">"Entrez N : "</span>);
+   <span class="fn">scanf</span>(<span class="str">"%d"</span>, &N);
+
+   <span class="kw">for</span> (i = <span class="num">1</span>; i <= N; i++) {
+      F = F * i;
+   }
+
+   <span class="fn">printf</span>(<span class="str">"Factorielle = %d\n"</span>, F);
+
+   <span class="kw">return</span> <span class="num">0</span>;
+}</div>
+        </div>
+      </div>
+
+      <div class="section-title">Trace d'exécution pour N = 4</div>
+      <div class="panel trace">
+        <div class="panel-header"><span class="panel-icon">📊</span> Déroulement pas à pas</div>
+        <div style="padding:16px;overflow-x:auto;">
+          <table class="trace-table">
+            <tr><th>i</th><th>Condition i ≤ N</th><th>F avant</th><th>F = F × i</th></tr>
+            <tr><td>1</td><td>✅ 1 ≤ 4</td><td>1</td><td>1 × 1 = <strong>1</strong></td></tr>
+            <tr><td>2</td><td>✅ 2 ≤ 4</td><td>1</td><td>1 × 2 = <strong>2</strong></td></tr>
+            <tr><td>3</td><td>✅ 3 ≤ 4</td><td>2</td><td>2 × 3 = <strong>6</strong></td></tr>
+            <tr><td>4</td><td>✅ 4 ≤ 4</td><td>6</td><td>6 × 4 = <strong>24</strong></td></tr>
+            <tr class="exit-row"><td>5</td><td>❌ 5 ≤ 4 FAUX</td><td colspan="2">→ Sortie de la boucle</td></tr>
+            <tr><td colspan="4"><strong>Résultat : 4! = 24</strong></td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="tip"><strong>💡 À retenir :</strong> <code>Pour i allant de 1 à N faire</code> devient <code>for(i=1; i&lt;=N; i++)</code> en C. <code>FinPour</code> devient l'accolade fermante <code>}</code>.</div>
+    </div>
+  </div>
+
+  <!-- ===== EX 6 ===== -->
+  <div class="ex-card">
+    <div class="ex-header">
+      <div class="ex-num">06</div>
+      <div>
+        <div class="ex-title">Somme des N premiers entiers</div>
+        <div class="ex-subtitle">Boucle Pour, accumulation</div>
+      </div>
+      <div class="difficulty diff-med">Moyen</div>
+    </div>
+    <div class="ex-body">
+      <div class="enonce">📝 <strong>Énoncé :</strong> Lire N et calculer S = 1 + 2 + 3 + ... + N (somme des N premiers entiers).</div>
+
+      <div class="split">
+        <div class="panel algo">
+          <div class="panel-header"><span class="panel-icon">📋</span> Algorithme</div>
+          <div class="algo-code"><span class="algo-kw">Algorithme</span> Somme_N
+<span class="algo-kw">Variable</span> N, i, S : <span class="algo-type">Entier</span>
+<span class="algo-kw">Début</span>
+   S ← <span class="algo-num">0</span>
+   <span class="algo-kw">Ecrire</span>(<span class="algo-str">"Entrez N : "</span>)
+   <span class="algo-kw">Lire</span>(N)
+   <span class="algo-kw">Pour</span> i <span class="algo-kw">allant de</span> <span class="algo-num">1</span> <span class="algo-kw">à</span> N <span class="algo-kw">faire</span>
+      S ← S + i
+   <span class="algo-kw">FinPour</span>
+   <span class="algo-kw">Ecrire</span>(<span class="algo-str">"Somme = "</span>, S)
+<span class="algo-kw">Fin</span></div>
+        </div>
+        <div class="panel c">
+          <div class="panel-header"><span class="panel-icon">⚙️</span> Traduction en C</div>
+          <div class="c-code"><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="tp">int</span> <span class="fn">main</span>() {
+   <span class="tp">int</span> N, i, S;
+
+   S = <span class="num">0</span>;
+   <span class="fn">printf</span>(<span class="str">"Entrez N : "</span>);
+   <span class="fn">scanf</span>(<span class="str">"%d"</span>, &N);
+
+   <span class="kw">for</span> (i = <span class="num">1</span>; i <= N; i++) {
+      S = S + i;
+   }
+
+   <span class="fn">printf</span>(<span class="str">"Somme = %d\n"</span>, S);
+
+   <span class="kw">return</span> <span class="num">0</span>;
+}</div>
+        </div>
+      </div>
+
+      <div class="section-title">Trace pour N = 5</div>
+      <div class="panel trace">
+        <div class="panel-header"><span class="panel-icon">📊</span> Déroulement pas à pas</div>
+        <div style="padding:16px;overflow-x:auto;">
+          <table class="trace-table">
+            <tr><th>i</th><th>i ≤ 5 ?</th><th>S avant</th><th>S = S + i</th></tr>
+            <tr><td>1</td><td>✅</td><td>0</td><td>0+1 = <strong>1</strong></td></tr>
+            <tr><td>2</td><td>✅</td><td>1</td><td>1+2 = <strong>3</strong></td></tr>
+            <tr><td>3</td><td>✅</td><td>3</td><td>3+3 = <strong>6</strong></td></tr>
+            <tr><td>4</td><td>✅</td><td>6</td><td>6+4 = <strong>10</strong></td></tr>
+            <tr><td>5</td><td>✅</td><td>10</td><td>10+5 = <strong>15</strong></td></tr>
+            <tr class="exit-row"><td>6</td><td>❌</td><td colspan="2">→ Fin boucle</td></tr>
+            <tr><td colspan="4"><strong>Somme = 15</strong></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== EX 7 ===== -->
+  <div class="ex-card">
+    <div class="ex-header">
+      <div class="ex-num">07</div>
+      <div>
+        <div class="ex-title">Maximum de deux nombres</div>
+        <div class="ex-subtitle">Conditions imbriquées</div>
+      </div>
+      <div class="difficulty diff-med">Moyen</div>
+    </div>
+    <div class="ex-body">
+      <div class="enonce">📝 <strong>Énoncé :</strong> Lire deux entiers A et B. Afficher le plus grand des deux. Si A = B, afficher "Égaux".</div>
+
+      <div class="split">
+        <div class="panel algo">
+          <div class="panel-header"><span class="panel-icon">📋</span> Algorithme</div>
+          <div class="algo-code"><span class="algo-kw">Algorithme</span> Maximum
+<span class="algo-kw">Variable</span> A, B : <span class="algo-type">Entier</span>
+<span class="algo-kw">Début</span>
+   <span class="algo-kw">Ecrire</span>(<span class="algo-str">"Entrez A : "</span>)
+   <span class="algo-kw">Lire</span>(A)
+   <span class="algo-kw">Ecrire</span>(<span class="algo-str">"Entrez B : "</span>)
+   <span class="algo-kw">Lire</span>(B)
+   <span class="algo-kw">Si</span> (A > B) <span class="algo-kw">Alors</span>
+      <span class="algo-kw">Ecrire</span>(<span class="algo-str">"Max = "</span>, A)
+   <span class="algo-kw">SinonSi</span> (B > A) <span class="algo-kw">Alors</span>
+      <span class="algo-kw">Ecrire</span>(<span class="algo-str">"Max = "</span>, B)
+   <span class="algo-kw">Sinon</span>
+      <span class="algo-kw">Ecrire</span>(<span class="algo-str">"Egaux"</span>)
+   <span class="algo-kw">FinSi</span>
+<span class="algo-kw">Fin</span></div>
+        </div>
+        <div class="panel c">
+          <div class="panel-header"><span class="panel-icon">⚙️</span> Traduction en C</div>
+          <div class="c-code"><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="tp">int</span> <span class="fn">main</span>() {
+   <span class="tp">int</span> A, B;
+
+   <span class="fn">printf</span>(<span class="str">"Entrez A : "</span>);
+   <span class="fn">scanf</span>(<span class="str">"%d"</span>, &A);
+   <span class="fn">printf</span>(<span class="str">"Entrez B : "</span>);
+   <span class="fn">scanf</span>(<span class="str">"%d"</span>, &B);
+
+   <span class="kw">if</span> (A > B) {
+      <span class="fn">printf</span>(<span class="str">"Max = %d\n"</span>, A);
+   } <span class="kw">else if</span> (B > A) {
+      <span class="fn">printf</span>(<span class="str">"Max = %d\n"</span>, B);
+   } <span class="kw">else</span> {
+      <span class="fn">printf</span>(<span class="str">"Egaux\n"</span>);
+   }
+
+   <span class="kw">return</span> <span class="num">0</span>;
+}</div>
+        </div>
+      </div>
+      <div class="tip"><strong>💡 À retenir :</strong> <code>SinonSi</code> en algorithme devient <code>else if</code> en C.</div>
+    </div>
+  </div>
+
+  <!-- ===== EX 8 ===== -->
+  <div class="ex-card">
+    <div class="ex-header">
+      <div class="ex-num">08</div>
+      <div>
+        <div class="ex-title">Moyenne d'un tableau de notes</div>
+        <div class="ex-subtitle">Tableaux + Boucles + Conditions — Niveau Probatoire</div>
+      </div>
+      <div class="difficulty diff-hard">Difficile</div>
+    </div>
+    <div class="ex-body">
+      <div class="enonce">📝 <strong>Énoncé :</strong> Saisir 5 notes d'un élève. Calculer la moyenne. Afficher "ADMIS" si moyenne ≥ 10, sinon "AJOURNÉ".</div>
+
+      <div class="split">
+        <div class="panel algo">
+          <div class="panel-header"><span class="panel-icon">📋</span> Algorithme</div>
+          <div class="algo-code"><span class="algo-kw">Algorithme</span> Bulletin
+<span class="algo-kw">Variable</span>
+   notes : <span class="algo-type">Tableau</span>[<span class="algo-num">5</span>] <span class="algo-kw">de</span> <span class="algo-type">Entier</span>
+   i, S : <span class="algo-type">Entier</span>
+   moy : <span class="algo-type">Réel</span>
+<span class="algo-kw">Début</span>
+   S ← <span class="algo-num">0</span>
+   <span class="algo-kw">Pour</span> i <span class="algo-kw">allant de</span> <span class="algo-num">0</span> <span class="algo-kw">à</span> <span class="algo-num">4</span> <span class="algo-kw">faire</span>
+      <span class="algo-kw">Ecrire</span>(<span class="algo-str">"Note ", i+1, " : "</span>)
+      <span class="algo-kw">Lire</span>(notes[i])
+      S ← S + notes[i]
+   <span class="algo-kw">FinPour</span>
+   moy ← S / <span class="algo-num">5</span>
+   <span class="algo-kw">Ecrire</span>(<span class="algo-str">"Moyenne = "</span>, moy)
+   <span class="algo-kw">Si</span> (moy >= <span class="algo-num">10</span>) <span class="algo-kw">Alors</span>
+      <span class="algo-kw">Ecrire</span>(<span class="algo-str">"ADMIS"</span>)
+   <span class="algo-kw">Sinon</span>
+      <span class="algo-kw">Ecrire</span>(<span class="algo-str">"AJOURE"</span>)
+   <span class="algo-kw">FinSi</span>
+<span class="algo-kw">Fin</span></div>
+        </div>
+        <div class="panel c">
+          <div class="panel-header"><span class="panel-icon">⚙️</span> Traduction en C</div>
+          <div class="c-code"><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="tp">int</span> <span class="fn">main</span>() {
+   <span class="tp">int</span> notes[<span class="num">5</span>], i, S;
+   <span class="tp">float</span> moy;
+
+   S = <span class="num">0</span>;
+   <span class="kw">for</span> (i = <span class="num">0</span>; i < <span class="num">5</span>; i++) {
+      <span class="fn">printf</span>(<span class="str">"Note %d : "</span>, i+<span class="num">1</span>);
+      <span class="fn">scanf</span>(<span class="str">"%d"</span>, &notes[i]);
+      S = S + notes[i];
+   }
+
+   moy = (<span class="tp">float</span>)S / <span class="num">5</span>;
+   <span class="fn">printf</span>(<span class="str">"Moyenne = %.2f\n"</span>, moy);
+
+   <span class="kw">if</span> (moy >= <span class="num">10</span>) {
+      <span class="fn">printf</span>(<span class="str">"ADMIS\n"</span>);
+   } <span class="kw">else</span> {
+      <span class="fn">printf</span>(<span class="str">"AJOURE\n"</span>);
+   }
+
+   <span class="kw">return</span> <span class="num">0</span>;
+}</div>
+        </div>
+      </div>
+
+      <div class="section-title">Trace d'exécution — Exemple</div>
+      <div class="panel trace">
+        <div class="panel-header"><span class="panel-icon">📊</span> Saisie : 12, 14, 8, 16, 10</div>
+        <div style="padding:16px;overflow-x:auto;">
+          <table class="trace-table">
+            <tr><th>i</th><th>notes[i] saisi</th><th>S avant</th><th>S = S + notes[i]</th></tr>
+            <tr><td>0</td><td>12</td><td>0</td><td>0+12 = <strong>12</strong></td></tr>
+            <tr><td>1</td><td>14</td><td>12</td><td>12+14 = <strong>26</strong></td></tr>
+            <tr><td>2</td><td>8</td><td>26</td><td>26+8 = <strong>34</strong></td></tr>
+            <tr><td>3</td><td>16</td><td>34</td><td>34+16 = <strong>50</strong></td></tr>
+            <tr><td>4</td><td>10</td><td>50</td><td>50+10 = <strong>60</strong></td></tr>
+            <tr><td colspan="4"><strong>moy = 60 / 5 = 12.00 → ADMIS ✅</strong></td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="tip"><strong>💡 À retenir :</strong> Le cast <code>(float)S / 5</code> est nécessaire pour avoir un résultat décimal. Sans cast, <code>60/5 = 12</code> mais <code>61/5 = 12</code> au lieu de 12.2 !</div>
+    </div>
+  </div>
+
+  <!-- RECAP TABLE -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px;box-shadow:0 4px 24px rgba(0,0,0,0.06);">
+    <div style="font-size:18px;font-weight:800;color:var(--text);margin-bottom:20px;">📋 Tableau de correspondance complet</div>
+    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+      <tr style="background:var(--accent2);color:#fff;">
+        <th style="padding:10px 14px;text-align:left;border-radius:6px 0 0 0;">Algorithme</th>
+        <th style="padding:10px 14px;text-align:left;">Langage C</th>
+        <th style="padding:10px 14px;text-align:left;border-radius:0 6px 0 0;">Exemple</th>
+      </tr>
+      <tr><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">Variable X : Entier</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">int X;</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;color:var(--muted);">int age;</td></tr>
+      <tr style="background:var(--surface2);"><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">Variable X : Réel</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">float X;</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;color:var(--muted);">float moy;</td></tr>
+      <tr><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">X ← valeur</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">X = valeur;</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;color:var(--muted);">X = 5;</td></tr>
+      <tr style="background:var(--surface2);"><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">Ecrire("msg")</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">printf("msg\n");</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;color:var(--muted);">printf("Bonjour\n");</td></tr>
+      <tr><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">Lire(X)</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">scanf("%d", &X);</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;color:var(--muted);">scanf("%d", &n);</td></tr>
+      <tr style="background:var(--surface2);"><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">Si ... Alors</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">if (...) {</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;color:var(--muted);">if (x > 0) {</td></tr>
+      <tr><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">SinonSi ... Alors</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">} else if (...) {</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;color:var(--muted);">} else if (x == 0) {</td></tr>
+      <tr style="background:var(--surface2);"><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">Sinon</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">} else {</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;color:var(--muted);">} else {</td></tr>
+      <tr><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">FinSi</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">}</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;color:var(--muted);">}</td></tr>
+      <tr style="background:var(--surface2);"><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">Pour i de 1 à N faire</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">for(i=1; i&lt;=N; i++) {</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;color:var(--muted);">for(i=1; i&lt;=5; i++) {</td></tr>
+      <tr><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">FinPour</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">}</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;color:var(--muted);">}</td></tr>
+      <tr style="background:var(--surface2);"><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">TantQue ... faire</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">while (...) {</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;color:var(--muted);">while (n > 0) {</td></tr>
+      <tr><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">FinTantQue</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">}</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;color:var(--muted);">}</td></tr>
+      <tr style="background:var(--surface2);"><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">mod</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">%</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;color:var(--muted);">n % 2</td></tr>
+      <tr><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">= (égalité test)</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;">==</td><td style="padding:9px 14px;border:1px solid var(--border);font-family:monospace;color:var(--muted);">if (x == 0)</td></tr>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>
